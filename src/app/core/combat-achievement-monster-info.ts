@@ -77,6 +77,7 @@ export const COMBAT_ACHIEVEMENT_MONSTER_INFO: Record<string, CombatAchievementMo
   'Skeletal Wyvern': { url: 'https://oldschool.runescape.wiki/w/Skeletal_Wyvern', description: 'Skeletal wyverns are Slayer monsters that require a Slayer level of 72 in order to be harmed. They are found at the end of the Asgarnian Ice Dungeon.' },
   Skotizo: { url: 'https://oldschool.runescape.wiki/w/Skotizo', description: 'Skotizo is a demonic boss located beneath the Catacombs of Kourend.' },
   Tempoross: { url: 'https://oldschool.runescape.wiki/w/Tempoross', description: 'Tempoross is a cooperative minigame-style boss that is fought using skills rather than combat.' },
+  'The Fractured Archive': { url: 'https://oldschool.runescape.wiki/w/The_Fractured_Archive', description: 'The Fractured Archive is the fourth raid in Old School RuneScape, released on 20 October 2026. Completion of While Guthix Sleeps is required to access the raid.' },
   'The Hueycoatl': { url: 'https://oldschool.runescape.wiki/w/The_Hueycoatl', description: 'The Hueycoatl ( HWAY-koh-at-el) is a draconic boss whose large body is coiled around the Darkfrost.' },
   'The Leviathan': { url: 'https://oldschool.runescape.wiki/w/The_Leviathan', description: 'The Leviathan is a large sea creature found within the Scar, who is encountered during Desert Treasure II - The Fallen Empire.' },
   'The Mad Angel': { url: 'https://oldschool.runescape.wiki/w/Mad_Angel', description: 'The Mad Angel is a golem boss found in Ardeaglais, a cathedral on the island of Wyrmscraig.' },

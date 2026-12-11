@@ -235,6 +235,7 @@ const METRIC_NAME_OVERRIDES: Record<string, string> = {
   phosanis_nightmare: "Phosani's Nightmare",
   doom_of_mokhaiotl: 'Doom of Mokhaiotl',
   the_corrupted_gauntlet: 'Corrupted Gauntlet',
+  the_fractured_archive: 'The Fractured Archive',
   the_gauntlet: 'The Gauntlet',
   the_hueycoatl: 'The Hueycoatl',
   the_leviathan: 'The Leviathan',
