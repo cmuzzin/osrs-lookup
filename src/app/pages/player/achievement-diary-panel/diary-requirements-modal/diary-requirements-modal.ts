@@ -3,7 +3,11 @@ import { RuneProfileApi } from '../../../../core/runeprofile-api';
 import { AchievementDiaryArea, Quest, QuestState } from '../../../../core/runeprofile.models';
 import { SkillValue } from '../../../../core/wom.models';
 import { DIARY_REQUIREMENTS } from '../../../../core/diary-requirements';
-import { SKILL_ORDER, formatNumber, skillMeta } from '../../../../core/format.util';
+import { SKILL_BOOSTS, boostAmount } from '../../../../core/skill-boosts';
+import { SKILL_ORDER, formatNumber, skillMeta, wikiImageUrl } from '../../../../core/format.util';
+
+// Boosts shown per skill before "Show more".
+const BOOSTS_SHOWN = 4;
 import { MetricIcon } from '../../../../shared/metric-icon/metric-icon';
 
 const TIER_ORDER = ['Easy', 'Medium', 'Hard', 'Elite'];
@@ -20,6 +24,15 @@ const STATE_LABELS: Record<QuestState, string> = {
   finished: 'Finished',
 };
 
+interface BoostOption {
+  name: string;
+  iconUrl: string | null;
+  /** Levels gained at the player's current level. */
+  amount: number;
+  random: boolean;
+  effects: string[];
+}
+
 interface MissingSkill {
   key: string;
   label: string;
@@ -27,6 +40,23 @@ interface MissingSkill {
   required: number;
   current: number;
   notBoostable: boolean;
+  /** Boosts big enough to close the gap, smallest first. */
+  boosts: BoostOption[];
+  /** The biggest boost available when none is big enough, or null if the skill has none. */
+  bestBoost: BoostOption | null;
+}
+
+/** Every visible boost for a skill, worked out at the player's level, smallest first. */
+function boostOptions(skill: string, level: number): BoostOption[] {
+  return (SKILL_BOOSTS[skill] ?? [])
+    .map((b) => ({
+      name: b.name,
+      iconUrl: b.image ? wikiImageUrl(b.image.replace(/ /g, '_')) : null,
+      amount: boostAmount(b, level),
+      random: !!b.random,
+      effects: b.effects,
+    }))
+    .sort((a, b) => a.amount - b.amount || a.name.localeCompare(b.name));
 }
 
 interface MissingQuest {
@@ -101,13 +131,18 @@ export class DiaryRequirementsModal {
             .map(([key, required]) => {
               const isCombat = key === 'combat';
               const current = isCombat ? this.combatLevel() : (this.skills()[key]?.level ?? 1);
+              const notBoostable = !!req.notBoostable?.includes(key);
+              const options = notBoostable ? [] : boostOptions(key, current);
+              const boosts = options.filter((b) => current + b.amount >= required);
               return {
                 key,
                 label: isCombat ? 'Combat level' : skillMeta(key).label,
                 icon: isCombat ? '⚔️' : skillMeta(key).icon,
                 required,
                 current,
-                notBoostable: !!req.notBoostable?.includes(key),
+                notBoostable,
+                boosts,
+                bestBoost: boosts.length ? null : (options.at(-1) ?? null),
               };
             })
             .filter((s) => s.current < s.required)
@@ -144,6 +179,10 @@ export class DiaryRequirementsModal {
       .filter((a) => a.tiers.length > 0);
   });
 
+  /** Skills (by area|tier|skill) whose full boost list is expanded. */
+  readonly expandedBoosts = signal<Set<string>>(new Set());
+  readonly boostsShown = BOOSTS_SHOWN;
+
   readonly formatNumber = formatNumber;
   readonly stateLabel = (state: QuestState | null) => (state ? STATE_LABELS[state] : 'Not tracked');
 
@@ -161,6 +200,17 @@ export class DiaryRequirementsModal {
 
   close(): void {
     this.closed.emit();
+  }
+
+  isExpanded(key: string): boolean {
+    return this.expandedBoosts().has(key);
+  }
+
+  toggleBoosts(key: string): void {
+    const next = new Set(this.expandedBoosts());
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    this.expandedBoosts.set(next);
   }
 
   private fetchQuests(rsn: string): void {

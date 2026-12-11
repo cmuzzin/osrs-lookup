@@ -106,6 +106,31 @@ describe('DiaryRequirementsModal', () => {
     expect(combat).toMatchObject({ label: 'Combat level', current: 15, required: 20 });
   });
 
+  it('lists boosts that cover a skill gap, and none for a skill that cannot be boosted', () => {
+    const desertElite: AchievementDiaryArea = {
+      areaId: 5,
+      area: 'Desert',
+      tiers: [{ tier: 'Elite', completed: 0, total: 6 }],
+    };
+    const skillsMissing = setup([desertElite], { fletching: 93, thieving: 86 }, []).requirements()[0].tiers[0].skills;
+
+    const fletching = skillsMissing.find((s) => s.key === 'fletching')!;
+    expect(fletching.boosts.map((b) => b.name)).toContain('Dragonfruit pie');
+    expect(fletching.boosts.every((b) => 93 + b.amount >= 95)).toBe(true);
+
+    const thieving = skillsMissing.find((s) => s.key === 'thieving')!;
+    expect(thieving.notBoostable).toBe(true);
+    expect(thieving.boosts).toEqual([]);
+    expect(thieving.bestBoost).toBeNull();
+  });
+
+  it('points to the biggest boost when no single boost closes the gap', () => {
+    const modal = setup([ardougne(10, 3)], { agility: 20 }, []);
+    const agility = modal.requirements()[0].tiers[0].skills.find((s) => s.key === 'agility')!;
+    expect(agility.boosts).toEqual([]);
+    expect(agility.bestBoost?.amount).toBe(5);
+  });
+
   it('leaves out areas with every tier finished', () => {
     const modal = setup([ardougne(10, 12)], {}, []);
     expect(modal.requirements()).toEqual([]);

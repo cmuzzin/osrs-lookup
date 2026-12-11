@@ -39,18 +39,52 @@
 
               @if (tier.skills.length) {
                 <p class="is-size-7 has-text-grey is-uppercase mb-1">Skills</p>
-                <div class="tags mb-2">
+                <div class="mb-2">
                   @for (s of tier.skills; track s.key) {
-                    <span class="tag is-medium diary-requirements-modal__skill" [title]="s.notBoostable ? 'Cannot be boosted' : 'Boostable'">
-                      <app-metric-icon [icon]="s.icon" />
-                      <span class="ml-1">{{ s.label }}</span>
-                      <span class="ml-2 tabular-nums">
-                        <span class="has-text-danger">{{ s.current }}</span> / {{ s.required }}
-                      </span>
-                      @if (s.notBoostable) {
-                        <span class="ml-1 has-text-grey">*</span>
+                    @let boostKey = area.area + '|' + tier.tier + '|' + s.key;
+                    <div class="diary-requirements-modal__skill">
+                      <p class="is-flex is-align-items-center is-flex-wrap-wrap is-gap-1">
+                        <app-metric-icon [icon]="s.icon" />
+                        <span class="has-text-weight-medium">{{ s.label }}</span>
+                        <span class="tabular-nums ml-1">
+                          <span class="has-text-danger">{{ s.current }}</span> / {{ s.required }}
+                        </span>
+                        <span class="is-size-7 has-text-grey ml-1">need +{{ s.required - s.current }}</span>
+                        @if (s.notBoostable) {
+                          <span class="tag is-small is-dark ml-1">Can't be boosted</span>
+                        }
+                      </p>
+
+                      @if (s.boosts.length) {
+                        <ul class="diary-requirements-modal__boosts">
+                          @for (b of isExpanded(boostKey) ? s.boosts : s.boosts.slice(0, boostsShown); track b.name) {
+                            <li class="diary-requirements-modal__boost">
+                              <span class="diary-requirements-modal__boost-icon">
+                                @if (b.iconUrl) {
+                                  <img [src]="b.iconUrl" alt="" loading="lazy" />
+                                }
+                              </span>
+                              <span class="diary-requirements-modal__boost-name">{{ b.name }}</span>
+                              <span class="tag is-success is-light tabular-nums">
+                                {{ b.random ? 'up to +' + b.amount : '+' + b.amount }}
+                              </span>
+                              @if (b.effects.length) {
+                                <span class="diary-requirements-modal__boost-effects">{{ b.effects.join(' · ') }}</span>
+                              }
+                            </li>
+                          }
+                        </ul>
+                        @if (s.boosts.length > boostsShown) {
+                          <button type="button" class="button is-ghost is-small p-0" (click)="toggleBoosts(boostKey)">
+                            {{ isExpanded(boostKey) ? 'Show fewer' : 'Show ' + (s.boosts.length - boostsShown) + ' more boosts' }}
+                          </button>
+                        }
+                      } @else if (s.bestBoost; as best) {
+                        <p class="is-size-7 has-text-grey diary-requirements-modal__boost-note">
+                          No single boost covers +{{ s.required - s.current }} — the biggest is {{ best.name }} (+{{ best.amount }}).
+                        </p>
                       }
-                    </span>
+                    </div>
                   }
                 </div>
               }
@@ -95,7 +129,9 @@
         <p class="has-text-success">Every diary tier here is complete 🎉</p>
       }
 
-      <p class="is-size-7 has-text-grey mt-2">* Can't be met with a temporary boost.</p>
+      <p class="is-size-7 has-text-grey mt-2">
+        Boost amounts are worked out from this player's current level. Visible boosts don't stack, so one item has to cover the whole gap.
+      </p>
     </section>
   </div>
 </div>
