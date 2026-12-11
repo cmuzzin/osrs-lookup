@@ -227,7 +227,7 @@
                   <th>Members</th>
                 }
                 @if (isColumnVisible('inputs')) {
-                  <th>Materials</th>
+                  <th>Materials needed</th>
                 }
                 @if (isColumnVisible('outputs')) {
                   <th>Produces</th>
@@ -288,7 +288,14 @@
                     <td class="is-size-7">{{ row.members ? 'Members' : 'F2P' }}</td>
                   }
                   @if (isColumnVisible('inputs')) {
-                    <td class="is-size-7">{{ formatItems(row.inputs) }}</td>
+                    <td class="is-size-7">
+                      @if (row.inputs?.length && row.quantity > 0) {
+                        <p class="tabular-nums has-text-weight-medium">{{ formatItems(row.inputs, row.quantity) }}</p>
+                        <p class="has-text-grey">{{ formatItems(row.inputs) }} each</p>
+                      } @else {
+                        {{ formatItems(row.inputs) }}
+                      }
+                    </td>
                   }
                   @if (isColumnVisible('outputs')) {
                     <td class="is-size-7">{{ formatItems(row.outputs) }}</td>
