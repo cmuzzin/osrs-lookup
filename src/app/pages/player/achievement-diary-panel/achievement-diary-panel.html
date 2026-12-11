@@ -5,9 +5,14 @@
     </div>
     <div class="level-right">
       @if (!loading() && !error() && areas().length > 0) {
-        <span class="has-text-grey is-size-7 tabular-nums">
+        <span class="has-text-grey is-size-7 tabular-nums mr-3">
           {{ formatNumber(totals().completed) }} / {{ formatNumber(totals().total) }} tasks
         </span>
+        @if (totals().completed < totals().total) {
+          <button type="button" class="button is-small is-link is-light" (click)="openRequirements()">
+            Missing requirements
+          </button>
+        }
       }
     </div>
   </header>
@@ -52,8 +57,16 @@
           </thead>
           <tbody>
             @for (area of visibleAreas(); track area.areaId) {
-              <tr>
-                <td>{{ area.area }}</td>
+              @let unfinished = hasUnfinishedTier(area);
+              <tr
+                [class.achievement-diary-panel__row--clickable]="unfinished"
+                [attr.tabindex]="unfinished ? 0 : null"
+                [attr.role]="unfinished ? 'button' : null"
+                [attr.title]="unfinished ? 'Show missing requirements for ' + area.area : null"
+                (click)="unfinished && openRequirements(area.area)"
+                (keydown.enter)="unfinished && openRequirements(area.area)"
+              >
+                <td [class.has-text-link]="unfinished">{{ area.area }}</td>
                 @for (tier of area.tiers; track tier.tier) {
                   <td class="has-text-centered tabular-nums">
                     <span class="tag" [class.is-success]="tier.total > 0 && tier.completed === tier.total">
@@ -67,5 +80,15 @@
         </table>
       </div>
     }
+
+    <app-diary-requirements-modal
+      [rsn]="rsn()"
+      [areas]="areas()"
+      [skills]="skills()"
+      [combatLevel]="combatLevel()"
+      [focusArea]="requirementsArea()"
+      [open]="showRequirements()"
+      (closed)="closeRequirements()"
+    />
   }
 </section>

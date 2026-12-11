@@ -1,0 +1,16 @@
+.diary-requirements-modal {
+  width: min(960px, 94vw);
+}
+
+.diary-requirements-modal__area + .diary-requirements-modal__area {
+  margin-top: 1.25rem;
+}
+
+.diary-requirements-modal__skill {
+  font-size: 0.8rem;
+}
+
+.diary-requirements-modal__other {
+  list-style: disc;
+  padding-left: 1.25rem;
+}

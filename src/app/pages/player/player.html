@@ -56,7 +56,11 @@
         </section>
 
         <section class="mt-5">
-          <app-achievement-diary-panel [rsn]="p.displayName" />
+          <app-achievement-diary-panel
+            [rsn]="p.displayName"
+            [skills]="p.latestSnapshot.data.skills"
+            [combatLevel]="p.combatLevel"
+          />
         </section>
 
         <section class="mt-5">

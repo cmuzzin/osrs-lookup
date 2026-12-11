@@ -1,0 +1,101 @@
+<div class="modal" [class.is-active]="open()">
+  <div class="modal-background" (click)="close()"></div>
+  <div class="modal-card diary-requirements-modal">
+    <header class="modal-card-head">
+      <p class="modal-card-title">
+        Missing Requirements
+        @if (focusArea(); as area) {
+          <span class="has-text-grey has-text-weight-normal"> · {{ area }}</span>
+        }
+      </p>
+      <button type="button" class="delete" aria-label="close" (click)="close()"></button>
+    </header>
+
+    <section class="modal-card-body">
+      <p class="is-size-7 has-text-grey mb-4">
+        Requirements for each unfinished tier, checked against this player's levels and quests.
+        Task-by-task progress isn't available, so a tier can still have tasks left once everything here is met.
+      </p>
+
+      @if (questsError()) {
+        <p class="notification is-warning is-light is-size-7 py-2 px-3">
+          Couldn't load quests ({{ questsError() }}), so quest requirements aren't shown.
+        </p>
+      }
+
+      @for (area of requirements(); track area.area) {
+        <div class="diary-requirements-modal__area">
+          @if (!focusArea()) {
+            <h4 class="title is-6 mb-3">{{ area.area }}</h4>
+          }
+          @for (tier of area.tiers; track tier.tier) {
+            <div class="box is-shadowless has-background-inset p-3 mb-3">
+              <p class="has-text-weight-semibold mb-2">
+                {{ tier.tier }}
+                <span class="is-size-7 has-text-grey has-text-weight-normal tabular-nums ml-1">
+                  {{ tier.completed }}/{{ tier.total }} tasks
+                </span>
+              </p>
+
+              @if (tier.skills.length) {
+                <p class="is-size-7 has-text-grey is-uppercase mb-1">Skills</p>
+                <div class="tags mb-2">
+                  @for (s of tier.skills; track s.key) {
+                    <span class="tag is-medium diary-requirements-modal__skill" [title]="s.notBoostable ? 'Cannot be boosted' : 'Boostable'">
+                      <app-metric-icon [icon]="s.icon" />
+                      <span class="ml-1">{{ s.label }}</span>
+                      <span class="ml-2 tabular-nums">
+                        <span class="has-text-danger">{{ s.current }}</span> / {{ s.required }}
+                      </span>
+                      @if (s.notBoostable) {
+                        <span class="ml-1 has-text-grey">*</span>
+                      }
+                    </span>
+                  }
+                </div>
+              }
+
+              @if (tier.questPoints; as qp) {
+                <p class="is-size-7 has-text-grey is-uppercase mb-1">Quest points</p>
+                <p class="mb-2 tabular-nums">
+                  <span class="has-text-danger">{{ formatNumber(qp.current) }}</span> / {{ formatNumber(qp.required) }}
+                </p>
+              }
+
+              @if (tier.quests.length) {
+                <p class="is-size-7 has-text-grey is-uppercase mb-1">Quests</p>
+                <ul class="mb-2">
+                  @for (q of tier.quests; track q.name) {
+                    <li class="is-flex is-justify-content-space-between is-gap-2">
+                      <span>{{ q.name }}</span>
+                      <span class="is-size-7" [class.has-text-warning-dark]="q.state === 'in_progress'" [class.has-text-grey]="q.state !== 'in_progress'">
+                        {{ stateLabel(q.state) }}
+                      </span>
+                    </li>
+                  }
+                </ul>
+              }
+
+              @if (!tier.skills.length && !tier.questPoints && !tier.quests.length) {
+                <p class="has-text-success is-size-7 mb-2">All level and quest requirements met.</p>
+              }
+
+              @if (tier.other.length) {
+                <p class="is-size-7 has-text-grey is-uppercase mb-1">Also needed (not checked)</p>
+                <ul class="is-size-7 has-text-grey diary-requirements-modal__other">
+                  @for (o of tier.other; track o) {
+                    <li>{{ o }}</li>
+                  }
+                </ul>
+              }
+            </div>
+          }
+        </div>
+      } @empty {
+        <p class="has-text-success">Every diary tier here is complete 🎉</p>
+      }
+
+      <p class="is-size-7 has-text-grey mt-2">* Can't be met with a temporary boost.</p>
+    </section>
+  </div>
+</div>

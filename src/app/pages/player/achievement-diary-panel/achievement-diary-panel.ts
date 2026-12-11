@@ -1,7 +1,9 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { RuneProfileApi, RUNEPROFILE_NOT_LINKED_MESSAGE } from '../../../core/runeprofile-api';
 import { AchievementDiaryArea } from '../../../core/runeprofile.models';
+import { SkillValue } from '../../../core/wom.models';
 import { formatNumber } from '../../../core/format.util';
+import { DiaryRequirementsModal } from './diary-requirements-modal/diary-requirements-modal';
 
 const TIER_ORDER = ['Easy', 'Medium', 'Hard', 'Elite'];
 
@@ -13,6 +15,7 @@ const TIER_ORDER = ['Easy', 'Medium', 'Hard', 'Elite'];
  */
 @Component({
   selector: 'app-achievement-diary-panel',
+  imports: [DiaryRequirementsModal],
   templateUrl: './achievement-diary-panel.html',
   styleUrl: './achievement-diary-panel.scss',
 })
@@ -21,6 +24,13 @@ export class AchievementDiaryPanel {
 
   /** The player's real in-game name (correct spacing/casing) — RuneProfile's lookup is space-sensitive. */
   readonly rsn = input.required<string>();
+  /** WOM skill levels and combat level, checked against each tier's requirements. */
+  readonly skills = input.required<Record<string, SkillValue>>();
+  readonly combatLevel = input.required<number>();
+
+  readonly showRequirements = signal(false);
+  /** Area the requirements modal is limited to, or null for every area. */
+  readonly requirementsArea = signal<string | null>(null);
 
   readonly areas = signal<AchievementDiaryArea[]>([]);
   readonly loading = signal(false);
@@ -79,6 +89,19 @@ export class AchievementDiaryPanel {
 
   toggleHideCompleted(): void {
     this.hideCompleted.update((v) => !v);
+  }
+
+  hasUnfinishedTier(area: AchievementDiaryArea): boolean {
+    return area.tiers.some((t) => t.completed < t.total);
+  }
+
+  openRequirements(area: string | null = null): void {
+    this.requirementsArea.set(area);
+    this.showRequirements.set(true);
+  }
+
+  closeRequirements(): void {
+    this.showRequirements.set(false);
   }
 
   private fetch(rsn: string): void {
